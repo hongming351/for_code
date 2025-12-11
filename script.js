@@ -586,6 +586,7 @@ const thinkersData = {
 // 模态框功能
 function initModal() {
     const modal = document.getElementById('thinkerModal');
+    const modalContent = document.querySelector('.modal-content');
     const closeBtn = document.querySelector('.close');
     const modalImage = document.getElementById('modalImage');
     const modalName = document.getElementById('modalName');
@@ -594,6 +595,7 @@ function initModal() {
     const modalThoughts = document.getElementById('modalThoughts');
     const modalQuote = document.getElementById('modalQuote');
     const modalContribution = document.getElementById('modalContribution');
+
 
     // 为所有人物图片添加点击事件
     const thinkerImages = document.querySelectorAll('.thinker-img');
@@ -612,16 +614,43 @@ function initModal() {
                 modalQuote.textContent = thinkerData.quote;
                 modalContribution.textContent = thinkerData.contribution;
                 
+                // 重置动画
+                modalContent.style.animation = 'none';
+                modal.style.animation = 'none';
+                
+                // 显示模态框
                 modal.style.display = 'block';
                 document.body.style.overflow = 'hidden'; // 防止背景滚动
+                
+                // 重新触发动画
+                setTimeout(() => {
+                    modal.style.animation = 'modalFadeIn 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+                    modalContent.style.animation = 'modalSlideIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+                }, 10);
+                
+                // 延迟显示内容动画
+                setTimeout(() => {
+                    const modalSections = document.querySelectorAll('.modal-section');
+                    modalSections.forEach((section, index) => {
+                        section.style.animation = 'none';
+                        setTimeout(() => {
+                            section.style.animation = `contentSlideIn 0.5s ease ${index * 0.1}s both`;
+                        }, index * 100);
+                    });
+                }, 300);
             }
         });
     });
 
     // 关闭模态框事件
     function closeModal() {
-        modal.style.display = 'none';
-        document.body.style.overflow = 'auto'; // 恢复滚动
+        modal.style.animation = 'modalFadeOut 0.3s ease forwards';
+        modalContent.style.animation = 'modalFadeOut 0.3s ease forwards';
+        
+        setTimeout(() => {
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto'; // 恢复滚动
+        }, 300);
     }
 
     closeBtn.addEventListener('click', closeModal);
