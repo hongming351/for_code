@@ -507,6 +507,38 @@
     <!-- 返回顶部按钮 -->
     <button class="back-to-top">↑ 返回顶部</button>
 
+    <!-- 人物详情模态框 -->
+    <div id="thinkerModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div class="modal-header">
+                <img id="modalImage" src="" alt="" class="modal-image">
+                <div class="modal-title-section">
+                    <h2 id="modalName"></h2>
+                    <p id="modalPeriod"></p>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="modal-section">
+                    <h3>📖 生平事迹</h3>
+                    <p id="modalBiography"></p>
+                </div>
+                <div class="modal-section">
+                    <h3>💡 思想主张</h3>
+                    <p id="modalThoughts"></p>
+                </div>
+                <div class="modal-section">
+                    <h3>💬 名言警句</h3>
+                    <blockquote id="modalQuote"></blockquote>
+                </div>
+                <div class="modal-section">
+                    <h3>🌟 对自由民主的贡献</h3>
+                    <p id="modalContribution"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="script.js"></script>
 </body>
 </html>

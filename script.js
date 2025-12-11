@@ -504,6 +504,141 @@ function initAllFunctions() {
 // 更新DOM加载完成后的调用
 document.addEventListener('DOMContentLoaded', function() {
     initAllFunctions();
+    initModal();
 });
+
+// 人物信息数据库
+const thinkersData = {
+    '伯里克利': {
+        name: '伯里克利',
+        period: '公元前495年 - 公元前429年',
+        biography: '伯里克利是古希腊雅典的杰出政治家和将军，被誉为"雅典民主之父"。他在公元前461年至公元前429年期间掌握雅典的实际统治权，是雅典民主黄金时期的奠基人。在他的领导下，雅典民主制度得到最大程度的发展和完善。',
+        thoughts: '伯里克利相信公民平等参与政治的重要性，他建立了公民大会的最高权威，推行公职薪给制度，使普通公民也能担任重要公职。他强调法治和理性，认为"我们的政治制度之所以被称为民主政治，是因为权力不掌握在少数人手中，而是掌握在全体人民手中"。',
+        quote: '"我们的政治制度所以被称为民主政治，是因为权力不掌握在少数人手中，而是掌握在全体人民手中。"',
+        contribution: '伯里克利对自由民主的贡献在于他将雅典民主制度发展到了顶峰，建立了公民平等参与政治的基本原则，奠定了西方民主政治的理论基础，影响了后世无数的政治制度设计。'
+    },
+    '苏格拉底': {
+        name: '苏格拉底',
+        period: '公元前470年 - 公元前399年',
+        biography: '苏格拉底是古希腊哲学家，被誉为"西方哲学之父"。他虽然出生于雅典的一个中产阶级家庭，但其思想却彻底改变了人类对智慧、道德和民主的理解。他通过"苏格拉底式问答法"启发人们思考，培养了众多杰出学生。',
+        thoughts: '苏格拉底提出"认识你自己"的哲学命题，强调理性思考的重要性。他相信通过理性和辩论能够发现真理，倡导"知识即美德"的理念。在政治上，他主张公民应该通过理性思考来参与民主决策，而不是盲从多数。',
+        quote: '"未经审视的生活不值得过。"',
+        contribution: '苏格拉底为自由民主的贡献在于他确立了理性讨论和批判思维在民主决策中的重要地位，他的哲学思想为现代民主理论中的公民教育、理性参与等概念奠定了基础。'
+    },
+    '亚里士多德': {
+        name: '亚里士多德',
+        period: '公元前384年 - 公元前322年',
+        biography: '亚里士多德是古希腊哲学家和科学家，被誉为"百科全书式的人物"。他是柏拉图的学生，后来成为亚历山大大帝的老师。他对政治学的研究开创了系统性的政治理论，对后世的政治思想产生了深远影响。',
+        thoughts: '亚里士多德在《政治学》中系统分析了各种政治制度，认为民主政体应该以中产阶级为主体，以法律为准绳。他提出"人是政治的动物"，强调公民参与政治活动的重要性。同时，他也警告"多数的暴政"的危险，提倡建立权力制衡机制。',
+        quote: '"人是政治的动物。"',
+        contribution: '亚里士多德对自由民主的贡献在于他首次系统地研究了各种政治制度，提出了民主政治的理想形式和可能的问题，为后世的政治学理论发展奠定了坚实基础。'
+    },
+    '孟德斯鸠': {
+        name: '孟德斯鸠',
+        period: '1689年 - 1755年',
+        biography: '孟德斯鸠是法国启蒙思想家、法学家和哲学家，18世纪法国启蒙运动的代表人物之一。他以三权分立理论闻名于世，对现代民主制度的建立产生了深远影响。其代表作品《论法的精神》是政治哲学的经典之作。',
+        thoughts: '孟德斯鸠最为人知的是他的三权分立理论，主张将国家权力分为立法权、行政权和司法权，三者相互制衡。他的理论基于对英国政治制度的观察，认为"绝对的权力导致绝对的腐败"，只有通过权力分立和制衡才能保护自由。',
+        quote: '"一切有权力的人都容易滥用权力，这是万古不变的一条经验。"',
+        contribution: '孟德斯鸠对自由民主的贡献在于创立了三权分立的理论框架，这一理论成为现代民主国家政治制度的基石，为防止权力滥用、保护公民自由提供了重要的制度保障。'
+    },
+    '卢梭': {
+        name: '卢梭',
+        period: '1712年 - 1778年',
+        biography: '卢梭是法国启蒙思想家、政治家和哲学家，其思想对法国大革命和现代民主理论产生了革命性影响。他的《社会契约论》提出了"人民主权"概念，成为现代民主理论的重要基础。他同时也是著名的教育家和文学家。',
+        thoughts: '卢梭的核心思想是"人民主权论"，认为国家的权力来源于人民的授权。他提出"人生而自由，却处处在枷锁之中"的著名论断，批判不合理的社会制度。他的社会契约理论主张人民是权力的最终来源，政府只是人民的代表。',
+        quote: '"人生而自由，却处处在枷锁之中。"',
+        contribution: '卢梭对自由民主的贡献在于提出了"人民主权"这一核心概念，强调国家权力的合法性来源于人民的同意，这一思想成为现代民主制度的理论基石，直接影响了法国大革命和美国独立宣言。'
+    },
+    '伏尔泰': {
+        name: '伏尔泰',
+        period: '1694年 - 1778年',
+        biography: '伏尔泰是法国启蒙思想家、哲学家、文学家，被誉为"欧洲的良心"。他是18世纪启蒙运动的领袖人物，以其犀利的文笔和深刻的哲学思想著称。他一生致力于批判专制制度，倡导思想自由和宗教宽容。',
+        thoughts: '伏尔泰是思想自由的坚定倡导者，主张"我不同意你的观点，但我誓死捍卫你说话的权利"。他强烈批判专制主义和宗教迫害，倡导理性、科学和进步。他相信通过教育和启蒙，人类能够实现更自由、更理性的社会。',
+        quote: '"我不同意你的观点，但我誓死捍卫你说话的权利。"',
+        contribution: '伏尔泰对自由民主的贡献在于他确立了言论自由作为民主制度的基石，他的思想为后来的新闻自由、出版自由等基本民主权利提供了理论基础，至今仍是民主社会的重要原则。'
+    },
+    '富兰克林·罗斯福': {
+        name: '富兰克林·D·罗斯福',
+        period: '1882年 - 1945年',
+        biography: '富兰克林·德拉诺·罗斯福是美国第32任总统，是美国历史上唯一连任超过两届的总统。他带领美国度过了大萧条和第二次世界大战，是现代美国民主制度的重要塑造者。他的"四大自由"理念影响了整个世界。',
+        thoughts: '罗斯福提出了著名的"四大自由"：言论自由、信仰自由、免于匮乏的自由、免于恐惧的自由。他相信政府有责任保护公民的基本权利和福祉，提出了"新政"理念，强调政府应该在经济发展中发挥积极作用。他的民主理念更加关注社会公正和公民福利。',
+        quote: '"四大自由：言论自由、信仰自由、免于匮乏的自由、免于恐惧的自由。"',
+        contribution: '罗斯福对自由民主的贡献在于扩展了民主的内涵，将社会公正和公民福利纳入民主范畴，通过新政改革强化了政府在保护公民权利方面的作用，为现代福利民主制奠定了基础。'
+    },
+    '温斯顿·丘吉尔': {
+        name: '温斯顿·丘吉尔',
+        period: '1874年 - 1965年',
+        biography: '温斯顿·伦纳德·斯宾塞·丘吉尔是英国政治家、历史学家、画家、演说家、作家记者，两度出任英国首相。他在第二次世界大战中领导英国抵抗纳粹德国，是同盟国的重要领导人之一。他的演讲激励了无数人为自由而战。',
+        thoughts: '丘吉尔是民主制度的坚定捍卫者，他提出了"民主是最坏的政府形式，除了其他所有已经被尝试过的政府形式之外"的著名论断。他相信自由的价值，认为"为了维护自由，即使付出巨大代价也是值得的"。他的民主理念强调个人自由和法治的重要性。',
+        quote: '"民主是最坏的政府形式，除了其他所有已经被尝试过的政府形式之外。"',
+        contribution: '丘吉尔对自由民主的贡献在于他在二战期间坚定地维护了民主制度，为反法西斯战争做出了巨大贡献，确保了西方民主文明的延续。他的思想和实践为战后国际民主秩序的建立奠定了基础。'
+    },
+    '圣雄甘地': {
+        name: '莫罕达斯·卡拉姆昌德·甘地',
+        period: '1869年 - 1948年',
+        biography: '莫罕达斯·卡拉姆昌德·甘地，尊称"圣雄甘地"，是印度民族解放运动的领导人、印度共和国的奠基人之一。他创立了"非暴力不合作"理论，通过和平手段争取民族独立，成为20世纪最具影响力的政治人物之一。',
+        thoughts: '甘地的核心理念是"非暴力不合作"，他相信通过非暴力手段可以实现正义和变革。他的民主思想强调人民的觉醒和参与，认为真正的民主需要每个公民的道德觉醒和主动参与。他倡导简朴生活，认为物质的简单有助于精神的自由。',
+        quote: '"你必须成为你希望在世界上看到的改变。"',
+        contribution: '甘地对自由民主的贡献在于他展示了非暴力民主运动的可能性，为殖民地人民的民主斗争提供了新模式。他的理念影响了全世界的民权运动，为和平民主变革提供了重要的理论和实践指导。'
+    }
+};
+
+// 模态框功能
+function initModal() {
+    const modal = document.getElementById('thinkerModal');
+    const closeBtn = document.querySelector('.close');
+    const modalImage = document.getElementById('modalImage');
+    const modalName = document.getElementById('modalName');
+    const modalPeriod = document.getElementById('modalPeriod');
+    const modalBiography = document.getElementById('modalBiography');
+    const modalThoughts = document.getElementById('modalThoughts');
+    const modalQuote = document.getElementById('modalQuote');
+    const modalContribution = document.getElementById('modalContribution');
+
+    // 为所有人物图片添加点击事件
+    const thinkerImages = document.querySelectorAll('.thinker-img');
+    thinkerImages.forEach(img => {
+        img.addEventListener('click', function() {
+            const thinkerName = this.alt;
+            const thinkerData = thinkersData[thinkerName];
+            
+            if (thinkerData) {
+                modalImage.src = this.src;
+                modalImage.alt = thinkerName;
+                modalName.textContent = thinkerData.name;
+                modalPeriod.textContent = thinkerData.period;
+                modalBiography.textContent = thinkerData.biography;
+                modalThoughts.textContent = thinkerData.thoughts;
+                modalQuote.textContent = thinkerData.quote;
+                modalContribution.textContent = thinkerData.contribution;
+                
+                modal.style.display = 'block';
+                document.body.style.overflow = 'hidden'; // 防止背景滚动
+            }
+        });
+    });
+
+    // 关闭模态框事件
+    function closeModal() {
+        modal.style.display = 'none';
+        document.body.style.overflow = 'auto'; // 恢复滚动
+    }
+
+    closeBtn.addEventListener('click', closeModal);
+    
+    // 点击模态框背景关闭
+    modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+            closeModal();
+        }
+    });
+
+    // ESC键关闭模态框
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && modal.style.display === 'block') {
+            closeModal();
+        }
+    });
+}
 
 console.log('自由与民主页面已加载完成！🗽✨');
