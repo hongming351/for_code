@@ -797,23 +797,45 @@ function initModal() {
                 
                 // 处理书籍显示
                 const modalBooks = document.getElementById('modalBooks');
+                modalBooks.innerHTML = '';
+
                 if (thinkerData.books && thinkerData.books.length > 0) {
-                    modalBooks.innerHTML = '';
                     thinkerData.books.forEach((book, index) => {
                         const bookElement = document.createElement('div');
                         bookElement.className = 'book-item';
                         bookElement.style.animationDelay = `${index * 0.1}s`;
-                        bookElement.innerHTML = `
-                            <img src="${book.cover}" alt="${book.title}" class="book-cover" onerror="this.style.display='none'">
-                            <div class="book-title">${book.title}</div>
-                            <div class="book-description">${book.description}</div>
-                            <div class="book-contribution">${book.contribution}</div>
-                        `;
-                        modalBooks.appendChild(bookElement);
-                    });
-                } else {
-                    modalBooks.innerHTML = '<p>暂无著作信息</p>';
-                }
+        
+                        // 检查图片是否存在，不存在则使用占位符
+                        const img = new Image();
+                        img.onerror = function() {
+                            // 图片加载失败，使用默认图标
+                            bookElement.innerHTML = `
+                              <div style="width: 100%; height: 180px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                                         border-radius: 8px; margin-bottom: 1rem; display: flex; align-items: center; justify-content: center;">
+                                   <span style="font-size: 3rem; color: white;">📚</span>
+                             </div>
+                             <div class="book-title">${book.title}</div>
+                             <div class="book-description">${book.description}</div>
+                             <div class="book-contribution">${book.contribution}</div>
+                         `;
+                     };
+        
+                    img.onload = function() {
+            // 图片加载成功
+            bookElement.innerHTML = `
+                <img src="${book.cover}" alt="${book.title}" class="book-cover">
+                <div class="book-title">${book.title}</div>
+                <div class="book-description">${book.description}</div>
+                <div class="book-contribution">${book.contribution}</div>
+            `;
+        };
+        
+        img.src = book.cover;
+        modalBooks.appendChild(bookElement);
+    });
+} else {
+    modalBooks.innerHTML = '<p class="no-books">暂无著作信息</p>';
+}
                 
                 // 重置动画
                 modalContent.style.animation = 'none';
