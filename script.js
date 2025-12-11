@@ -388,17 +388,17 @@ document.head.appendChild(style);
 document.addEventListener('mousemove', function(e) {
     const mouseX = e.clientX;
     const mouseY = e.clientY;
-    
+
     // 为卡片添加跟随鼠标的倾斜效果
     const cards = document.querySelectorAll('.card, .value-card');
     cards.forEach(card => {
         const rect = card.getBoundingClientRect();
         const cardX = rect.left + rect.width / 2;
         const cardY = rect.top + rect.height / 2;
-        
+
         const deltaX = (mouseX - cardX) / 30;
         const deltaY = (mouseY - cardY) / 30;
-        
+
         if (Math.abs(deltaX) < 10 && Math.abs(deltaY) < 10) {
             card.style.transform = `perspective(1000px) rotateX(${-deltaY}deg) rotateY(${deltaX}deg) translateZ(10px)`;
         }
@@ -411,6 +411,99 @@ document.addEventListener('mouseleave', function() {
     cards.forEach(card => {
         card.style.transform = '';
     });
+});
+
+// 返回顶部按钮功能
+function initBackToTop() {
+    const backToTopBtn = document.querySelector('.back-to-top');
+
+    if (backToTopBtn) {
+        // 显示/隐藏按钮
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 300) {
+                backToTopBtn.classList.add('visible');
+            } else {
+                backToTopBtn.classList.remove('visible');
+            }
+        });
+
+        // 点击返回顶部
+        backToTopBtn.addEventListener('click', function() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+    }
+}
+
+// 初始化滚动指示器
+function initScrollIndicator() {
+    const scrollIndicator = document.querySelector('.scroll-indicator');
+
+    if (scrollIndicator) {
+        scrollIndicator.addEventListener('click', function() {
+            const firstSection = document.querySelector('.content-section');
+            if (firstSection) {
+                firstSection.scrollIntoView({
+                    behavior: 'smooth'
+                });
+            }
+        });
+    }
+}
+
+// 添加图片加载错误处理
+function initImageErrorHandling() {
+    const images = document.querySelectorAll('img');
+
+    images.forEach(img => {
+        img.addEventListener('error', function() {
+            console.warn(`Image failed to load: ${this.src}`);
+            // 可以添加占位图或其他处理
+            this.style.display = 'none';
+        });
+    });
+}
+
+// 添加平滑的页面加载动画
+function initPageLoadAnimation() {
+    window.addEventListener('load', function() {
+        document.body.classList.add('loaded');
+
+        // 添加一些随机的小动画
+        setTimeout(() => {
+            const icons = document.querySelectorAll('.icon');
+            icons.forEach((icon, index) => {
+                setTimeout(() => {
+                    icon.style.transform = 'scale(1.1)';
+                    setTimeout(() => {
+                        icon.style.transform = 'scale(1)';
+                    }, 200);
+                }, index * 100);
+            });
+        }, 1000);
+    });
+}
+
+// 更新初始化函数
+function initAllFunctions() {
+    initNavigation();
+    initScrollAnimations();
+    initCarousel();
+    initProgressBars();
+    initMobileMenu();
+    initSmoothScrolling();
+    initParallaxEffect();
+    initBackToTop();
+    initScrollIndicator();
+    initImageErrorHandling();
+    initPageLoadAnimation();
+}
+
+// 更新DOM加载完成后的调用
+document.addEventListener('DOMContentLoaded', function() {
+    initAllFunctions();
 });
 
 console.log('自由与民主页面已加载完成！🗽✨');
