@@ -1,6 +1,12 @@
 // DOM加载完成后执行
 document.addEventListener('DOMContentLoaded', function() {
     // 初始化所有功能
+    initAllFunctions();
+    initModal();
+});
+
+// 初始化所有功能
+function initAllFunctions() {
     initNavigation();
     initScrollAnimations();
     initCarousel();
@@ -8,7 +14,12 @@ document.addEventListener('DOMContentLoaded', function() {
     initMobileMenu();
     initSmoothScrolling();
     initParallaxEffect();
-});
+    initBackToTop();
+    initScrollIndicator();
+    initImageErrorHandling();
+    initPageLoadAnimation();
+    initKeyboardNavigation();
+}
 
 // 导航功能
 function initNavigation() {
@@ -207,10 +218,34 @@ function initParallaxEffect() {
     });
 }
 
-// 滚动指示器
+// 返回顶部按钮功能
+function initBackToTop() {
+    const backToTopBtn = document.querySelector('.back-to-top');
+
+    if (backToTopBtn) {
+        // 显示/隐藏按钮
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 300) {
+                backToTopBtn.classList.add('visible');
+            } else {
+                backToTopBtn.classList.remove('visible');
+            }
+        });
+
+        // 点击返回顶部
+        backToTopBtn.addEventListener('click', function() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+    }
+}
+
+// 初始化滚动指示器
 function initScrollIndicator() {
     const scrollIndicator = document.querySelector('.scroll-indicator');
-    
+
     if (scrollIndicator) {
         scrollIndicator.addEventListener('click', function() {
             const firstSection = document.querySelector('.content-section');
@@ -223,93 +258,59 @@ function initScrollIndicator() {
     }
 }
 
-// 添加一些实用的工具函数
-function debounce(func, wait) {
-    let timeout;
-    return function executedFunction(...args) {
-        const later = () => {
-            clearTimeout(timeout);
-            func(...args);
-        };
-        clearTimeout(timeout);
-        timeout = setTimeout(later, wait);
-    };
+// 添加图片加载错误处理
+function initImageErrorHandling() {
+    const images = document.querySelectorAll('img');
+
+    images.forEach(img => {
+        img.addEventListener('error', function() {
+            console.warn(`Image failed to load: ${this.src}`);
+            // 添加占位图处理
+            if (this.classList.contains('book-cover')) {
+                this.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="250" viewBox="0 0 200 250"><rect width="200" height="250" fill="%23667eea"/><text x="100" y="125" font-family="Arial" font-size="40" fill="white" text-anchor="middle" dominant-baseline="middle">📚</text></svg>';
+            }
+        });
+    });
 }
 
-// 防抖滚动事件
-const debouncedScroll = debounce(function() {
-    // 滚动相关的性能敏感操作
-}, 10);
+// 添加平滑的页面加载动画
+function initPageLoadAnimation() {
+    window.addEventListener('load', function() {
+        document.body.classList.add('loaded');
 
-window.addEventListener('scroll', debouncedScroll);
-
-// 添加页面加载动画
-window.addEventListener('load', function() {
-    document.body.classList.add('loaded');
-    
-    // 添加一些随机的小动画
-    setTimeout(() => {
-        const icons = document.querySelectorAll('.icon');
-        icons.forEach((icon, index) => {
-            setTimeout(() => {
-                icon.style.transform = 'scale(1.1)';
+        // 添加一些随机的小动画
+        setTimeout(() => {
+            const icons = document.querySelectorAll('.icon');
+            icons.forEach((icon, index) => {
                 setTimeout(() => {
-                    icon.style.transform = 'scale(1)';
-                }, 200);
-            }, index * 100);
-        });
-    }, 1000);
-});
+                    icon.style.transform = 'scale(1.1)';
+                    setTimeout(() => {
+                        icon.style.transform = 'scale(1)';
+                    }, 200);
+                }, index * 100);
+            });
+        }, 1000);
+    });
+}
 
-// 添加键盘导航支持
-document.addEventListener('keydown', function(e) {
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-        const carousel = document.querySelector('.carousel-container');
-        if (carousel && carousel.offsetParent !== null) { // 检查轮播图是否可见
-            const event = new Event('click');
-            
-            if (e.key === 'ArrowLeft') {
-                const prevBtn = document.querySelector('.carousel-btn.prev');
-                if (prevBtn) prevBtn.dispatchEvent(event);
-            } else {
-                const nextBtn = document.querySelector('.carousel-btn.next');
-                if (nextBtn) nextBtn.dispatchEvent(event);
+// 键盘导航支持
+function initKeyboardNavigation() {
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            const carousel = document.querySelector('.carousel-container');
+            if (carousel && carousel.offsetParent !== null) {
+                const event = new Event('click');
+                
+                if (e.key === 'ArrowLeft') {
+                    const prevBtn = document.querySelector('.carousel-btn.prev');
+                    if (prevBtn) prevBtn.dispatchEvent(event);
+                } else {
+                    const nextBtn = document.querySelector('.carousel-btn.next');
+                    if (nextBtn) nextBtn.dispatchEvent(event);
+                }
             }
         }
-    }
-});
-
-// 添加触摸支持（移动端滑动）
-let touchStartX = 0;
-let touchEndX = 0;
-
-document.addEventListener('touchstart', function(e) {
-    touchStartX = e.changedTouches[0].screenX;
-});
-
-document.addEventListener('touchend', function(e) {
-    touchEndX = e.changedTouches[0].screenX;
-    handleSwipe();
-});
-
-function handleSwipe() {
-    const swipeThreshold = 50;
-    const diff = touchStartX - touchEndX;
-    
-    if (Math.abs(diff) > swipeThreshold) {
-        const carousel = document.querySelector('.carousel-container');
-        if (carousel && carousel.offsetParent !== null) {
-            if (diff > 0) {
-                // 向左滑动 - 下一张
-                const nextBtn = document.querySelector('.carousel-btn.next');
-                if (nextBtn) nextBtn.click();
-            } else {
-                // 向右滑动 - 上一张
-                const prevBtn = document.querySelector('.carousel-btn.prev');
-                if (prevBtn) prevBtn.click();
-            }
-        }
-    }
+    });
 }
 
 // 添加一些CSS类到样式表中
@@ -384,128 +385,51 @@ style.textContent = `
 
 document.head.appendChild(style);
 
-// 添加一些有趣的交互效果
-document.addEventListener('mousemove', function(e) {
-    const mouseX = e.clientX;
-    const mouseY = e.clientY;
+// 防抖函数
+function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+        const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+    };
+}
 
-    // 为卡片添加跟随鼠标的倾斜效果
-    const cards = document.querySelectorAll('.card, .value-card');
-    cards.forEach(card => {
-        const rect = card.getBoundingClientRect();
-        const cardX = rect.left + rect.width / 2;
-        const cardY = rect.top + rect.height / 2;
+// 添加触摸支持（移动端滑动）
+let touchStartX = 0;
+let touchEndX = 0;
 
-        const deltaX = (mouseX - cardX) / 30;
-        const deltaY = (mouseY - cardY) / 30;
-
-        if (Math.abs(deltaX) < 10 && Math.abs(deltaY) < 10) {
-            card.style.transform = `perspective(1000px) rotateX(${-deltaY}deg) rotateY(${deltaX}deg) translateZ(10px)`;
-        }
-    });
+document.addEventListener('touchstart', function(e) {
+    touchStartX = e.changedTouches[0].screenX;
 });
 
-// 鼠标离开时重置卡片变换
-document.addEventListener('mouseleave', function() {
-    const cards = document.querySelectorAll('.card, .value-card');
-    cards.forEach(card => {
-        card.style.transform = '';
-    });
+document.addEventListener('touchend', function(e) {
+    touchEndX = e.changedTouches[0].screenX;
+    handleSwipe();
 });
 
-// 返回顶部按钮功能
-function initBackToTop() {
-    const backToTopBtn = document.querySelector('.back-to-top');
-
-    if (backToTopBtn) {
-        // 显示/隐藏按钮
-        window.addEventListener('scroll', function() {
-            if (window.scrollY > 300) {
-                backToTopBtn.classList.add('visible');
+function handleSwipe() {
+    const swipeThreshold = 50;
+    const diff = touchStartX - touchEndX;
+    
+    if (Math.abs(diff) > swipeThreshold) {
+        const carousel = document.querySelector('.carousel-container');
+        if (carousel && carousel.offsetParent !== null) {
+            if (diff > 0) {
+                // 向左滑动 - 下一张
+                const nextBtn = document.querySelector('.carousel-btn.next');
+                if (nextBtn) nextBtn.click();
             } else {
-                backToTopBtn.classList.remove('visible');
+                // 向右滑动 - 上一张
+                const prevBtn = document.querySelector('.carousel-btn.prev');
+                if (prevBtn) prevBtn.click();
             }
-        });
-
-        // 点击返回顶部
-        backToTopBtn.addEventListener('click', function() {
-            window.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-            });
-        });
+        }
     }
 }
-
-// 初始化滚动指示器
-function initScrollIndicator() {
-    const scrollIndicator = document.querySelector('.scroll-indicator');
-
-    if (scrollIndicator) {
-        scrollIndicator.addEventListener('click', function() {
-            const firstSection = document.querySelector('.content-section');
-            if (firstSection) {
-                firstSection.scrollIntoView({
-                    behavior: 'smooth'
-                });
-            }
-        });
-    }
-}
-
-// 添加图片加载错误处理
-function initImageErrorHandling() {
-    const images = document.querySelectorAll('img');
-
-    images.forEach(img => {
-        img.addEventListener('error', function() {
-            console.warn(`Image failed to load: ${this.src}`);
-            // 可以添加占位图或其他处理
-            this.style.display = 'none';
-        });
-    });
-}
-
-// 添加平滑的页面加载动画
-function initPageLoadAnimation() {
-    window.addEventListener('load', function() {
-        document.body.classList.add('loaded');
-
-        // 添加一些随机的小动画
-        setTimeout(() => {
-            const icons = document.querySelectorAll('.icon');
-            icons.forEach((icon, index) => {
-                setTimeout(() => {
-                    icon.style.transform = 'scale(1.1)';
-                    setTimeout(() => {
-                        icon.style.transform = 'scale(1)';
-                    }, 200);
-                }, index * 100);
-            });
-        }, 1000);
-    });
-}
-
-// 更新初始化函数
-function initAllFunctions() {
-    initNavigation();
-    initScrollAnimations();
-    initCarousel();
-    initProgressBars();
-    initMobileMenu();
-    initSmoothScrolling();
-    initParallaxEffect();
-    initBackToTop();
-    initScrollIndicator();
-    initImageErrorHandling();
-    initPageLoadAnimation();
-}
-
-// 更新DOM加载完成后的调用
-document.addEventListener('DOMContentLoaded', function() {
-    initAllFunctions();
-    initModal();
-});
 
 // 人物信息数据库
 const thinkersData = {
@@ -518,19 +442,19 @@ const thinkersData = {
         books: [
             {
                 title: '伯里克利演说集',
-                cover: '伯里克利.webp',
+                cover: 'images/伯里克利.webp',
                 description: '记录了伯里克利在公民大会上的重要政治演说，体现了他对民主制度的理解和实践。',
                 contribution: '这些演说展示了早期民主政治的思想和实践，为后世的民主理论提供了宝贵的历史经验。'
             },
             {
                 title: '雅典民主制度文献',
-                cover: '伯里克利.webp',
+                cover: 'images/伯里克利.webp',
                 description: '整理了雅典民主制度的相关文献，包括法律条文和政治制度设计。',
                 contribution: '为现代民主制度的设计提供了历史参考和理论依据。'
             },
             {
                 title: '伯里克利改革文献',
-                cover: '伯里克利.webp',
+                cover: 'images/伯里克利.webp',
                 description: '记录了伯里克利推行的各项政治改革措施和制度创新。',
                 contribution: '展示了如何通过制度创新完善民主制度，影响了后世政治改革。'
             }
@@ -546,19 +470,19 @@ const thinkersData = {
         books: [
             {
                 title: '申辩篇',
-                cover: '申辩篇.webp',
+                cover: 'images/申辩篇.webp',
                 description: '苏格拉底在法庭上为自己辩护的著名演讲，展现了他对哲学和正义的坚持。',
                 contribution: '这篇演讲确立了理性讨论在公共事务中的重要性，为民主对话奠定了哲学基础。'
             },
             {
                 title: '理想国',
-                cover: '理想国.webp',
+                cover: 'images/理想国.webp',
                 description: '柏拉图记录苏格拉底思想的对话录，探讨正义、理想政府和哲学家王。',
                 contribution: '为现代民主政治理论提供了关于理想政治制度的思考框架。'
             },
             {
                 title: '斐多篇',
-                cover: '斐多篇.webp',
+                cover: 'images/斐多篇.webp',
                 description: '关于灵魂不朽的哲学对话录，苏格拉底临死前的哲学思考。',
                 contribution: '探讨了真理追求和理性讨论的重要性，为民主的理性基础提供了哲学支撑。'
             }
@@ -574,19 +498,19 @@ const thinkersData = {
         books: [
             {
                 title: '政治学',
-                cover: '政治学.jpg',
+                cover: 'images/政治学.jpg',
                 description: '系统分析各种政治制度的经典著作，探讨了理想政治组织的构成原则。',
                 contribution: '为现代政治学和政治制度设计提供了理论基础，特别是关于权力制衡的思想。'
             },
             {
                 title: '尼各马可伦理学',
-                cover: '政治学.jpg',
+                cover: 'images/政治学.jpg',
                 description: '探讨美德、正义和良好生活的伦理学著作，分析了公民道德的重要性。',
                 contribution: '为民主社会中的公民教育和道德发展提供了哲学指导。'
             },
             {
                 title: '诗学',
-                cover: '政治学.jpg',
+                cover: 'images/诗学.webp',
                 description: '关于艺术、美学和文艺理论的重要著作，探讨了艺术的社会功能。',
                 contribution: '为民主社会的文化发展和公民教育提供了理论支持。'
             }
@@ -603,19 +527,19 @@ const thinkersData = {
         books: [
             {
                 title: '论法的精神',
-                cover: '论法的精神.jpg',
+                cover: 'images/论法的精神.jpg',
                 description: '三权分立理论的奠基之作，系统阐述了立法、行政、司法三权分立的思想。',
                 contribution: '为现代民主国家的政治制度设计提供了理论基础，成为权力制衡的经典理论。'
             },
             {
                 title: '波斯人信札',
-                cover: '波斯人信札.jpg',
+                cover: 'images/波斯人信札.jpg',
                 description: '通过虚构的波斯人通信批判法国专制制度，展现了启蒙思想。',
                 contribution: '以文学形式批判专制制度，为启蒙思想传播起到了重要作用。'
             },
             {
                 title: '罗马盛衰原因论',
-                cover: '罗马盛衰原因论.jpg',
+                cover: 'images/罗马盛衰原因论.jpg',
                 description: '分析古罗马兴衰的历史著作，从中总结政治制度的规律。',
                 contribution: '为政治制度的历史比较研究提供了方法论，影响了后世政治学的发展。'
             }
@@ -631,19 +555,19 @@ const thinkersData = {
         books: [
             {
                 title: '社会契约论',
-                cover: '社会契约论.jpg',
+                cover: 'images/社会契约论.jpg',
                 description: '人民主权理论的经典阐述，提出了国家权力来源于人民同意的重要思想。',
                 contribution: '为现代民主理论奠定了理论基础，影响了法国大革命和美国独立宣言。'
             },
             {
                 title: '爱弥儿',
-                cover: '社会契约论.jpg',
+                cover: 'images/爱弥儿.jpg',
                 description: '教育哲学的重要著作，探讨了自然教育和人的全面发展。',
                 contribution: '为民主社会的公民教育提供了理论基础，强调人的全面发展。'
             },
             {
                 title: '论人类不平等的起源',
-                cover: '论人类不平等起源.jpg',
+                cover: 'images/论人类不平等起源.jpg',
                 description: '批判私有制和等级制度的政治哲学著作，分析了社会不平等的根源。',
                 contribution: '为社会公正和平等理念的哲学基础，对后来的社会主义思想产生了深远影响。'
             }
@@ -659,19 +583,19 @@ const thinkersData = {
         books: [
             {
                 title: '哲学通信',
-                cover: '哲学通信.jpg',
+                cover: 'images/哲学通信.jpg',
                 description: '启蒙思想的重要传播著作，介绍了英国的宗教和政治制度。',
                 contribution: '为启蒙思想的传播起到了重要作用，影响了整个欧洲的思想解放。'
             },
             {
                 title: '老实人',
-                cover: '老实人.jpg',
+                cover: 'images/老实人.jpg',
                 description: '批判盲目乐观的哲学小说，以讽刺手法揭示社会的虚伪和不公。',
                 contribution: '以文学形式传播启蒙思想，批判专制主义和宗教偏执。'
             },
             {
                 title: '论宽容',
-                cover: '论宽容.jpg',
+                cover: 'images/论宽容.jpg',
                 description: '探讨宗教宽容的重要性，批判宗教迫害和思想专制。',
                 contribution: '为宗教宽容和思想自由提供了理论基础，影响了现代民主社会的多元文化政策。'
             }
@@ -687,19 +611,19 @@ const thinkersData = {
         books: [
             {
                 title: '炉边谈话',
-                cover: '炉边谈话.jpg',
+                cover: 'images/炉边谈话.jpg',
                 description: '罗斯福的重要政治演讲集，体现了他对民主和公民权利的理解。',
                 contribution: '通过亲切的对话形式向民众传播民主理念，增强了公民的民主意识。'
             },
             {
                 title: '新政演讲集',
-                cover: '炉边谈话.jpg',
+                cover: 'images/炉边谈话.jpg',
                 description: '经济政策阐述的演讲集，提出了政府干预经济的新理念。',
                 contribution: '为政府角色的重新定义奠定了基础，影响了现代福利民主制度。'
             },
             {
                 title: '反法西斯战争文献',
-                cover: '炉边谈话.jpg',
+                cover: 'images/炉边谈话.jpg',
                 description: '二战期间的重要演讲和文件，展现了民主阵营的团结和决心。',
                 contribution: '为民主制度的国际合作和反法西斯战争提供了精神支撑。'
             }
@@ -715,19 +639,19 @@ const thinkersData = {
         books: [
             {
                 title: '第二次世界大战回忆录',
-                cover: '第二次世界大战回忆录.jpg',
+                cover: 'images/第二次世界大战回忆录.jpg',
                 description: '关于二战的详细记录，展现了民主阵营的奋斗历程。',
                 contribution: '记录了民主制度的珍贵历史经验，为后世提供了宝贵的史料和教训。'
             },
             {
                 title: '英语民族史',
-                cover: '英语民族史.jpg',
+                cover: 'images/英语民族史.jpg',
                 description: '探讨英语民族的文化传统和民主发展历程。',
                 contribution: '为民主制度的文化根源提供了历史解读，增强了民主的文明认同。'
             },
             {
                 title: '不需要的战争',
-                cover: '不需要的战争.jpg',
+                cover: 'images/不需要的战争.jpg',
                 description: '对二战前政治形势的反思，分析了战争的根源。',
                 contribution: '为国际政治中的民主治理提供了历史教训，影响了战后国际秩序的建立。'
             }
@@ -743,19 +667,19 @@ const thinkersData = {
         books: [
             {
                 title: '非暴力抵抗',
-                cover: '非暴力抵抗.jpg',
+                cover: 'images/非暴力抵抗.jpg',
                 description: '非暴力理论的经典阐述，详细论述了非暴力运动的策略和方法。',
                 contribution: '为和平民主变革提供了理论基础，影响了全世界的民权运动。'
             },
             {
                 title: '自传：我的真理经历',
-                cover: '甘地自传.webp',
+                cover: 'images/甘地自传.webp',
                 description: '甘地的自传，记录了他思想发展和政治实践的历程。',
                 contribution: '展现了民主领袖的人格魅力和道德品格，为民主政治人物树立了典范。'
             },
             {
                 title: '印度自治',
-                cover: '印度自治.jpg',
+                cover: 'images/印度自治.jpg',
                 description: '关于印度自治的政治理论著作，提出了民主独立的策略。',
                 contribution: '为殖民地人民的民主斗争提供了理论指导和实践模式，影响了去殖民化运动。'
             }
@@ -776,7 +700,7 @@ function initModal() {
     const modalThoughts = document.getElementById('modalThoughts');
     const modalQuote = document.getElementById('modalQuote');
     const modalContribution = document.getElementById('modalContribution');
-
+    const modalBooks = document.getElementById('modalBooks');
 
     // 为所有人物图片添加点击事件
     const thinkerImages = document.querySelectorAll('.thinker-img');
@@ -796,46 +720,44 @@ function initModal() {
                 modalContribution.textContent = thinkerData.contribution;
                 
                 // 处理书籍显示
-                const modalBooks = document.getElementById('modalBooks');
                 modalBooks.innerHTML = '';
-
                 if (thinkerData.books && thinkerData.books.length > 0) {
                     thinkerData.books.forEach((book, index) => {
                         const bookElement = document.createElement('div');
                         bookElement.className = 'book-item';
                         bookElement.style.animationDelay = `${index * 0.1}s`;
-        
-                        // 检查图片是否存在，不存在则使用占位符
+                        
+                        // 创建图片元素并检查是否存在
                         const img = new Image();
+                        img.className = 'book-cover';
+                        img.alt = book.title;
+                        
                         img.onerror = function() {
-                            // 图片加载失败，使用默认图标
-                            bookElement.innerHTML = `
-                              <div style="width: 100%; height: 180px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
-                                         border-radius: 8px; margin-bottom: 1rem; display: flex; align-items: center; justify-content: center;">
-                                   <span style="font-size: 3rem; color: white;">📚</span>
-                             </div>
-                             <div class="book-title">${book.title}</div>
-                             <div class="book-description">${book.description}</div>
-                             <div class="book-contribution">${book.contribution}</div>
-                         `;
-                     };
-        
-                    img.onload = function() {
-            // 图片加载成功
-            bookElement.innerHTML = `
-                <img src="${book.cover}" alt="${book.title}" class="book-cover">
-                <div class="book-title">${book.title}</div>
-                <div class="book-description">${book.description}</div>
-                <div class="book-contribution">${book.contribution}</div>
-            `;
-        };
-        
-        img.src = book.cover;
-        modalBooks.appendChild(bookElement);
-    });
-} else {
-    modalBooks.innerHTML = '<p class="no-books">暂无著作信息</p>';
-}
+                            // 图片加载失败，使用SVG占位符
+                            this.onerror = null;
+                            this.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="250" viewBox="0 0 200 250"><rect width="200" height="250" fill="%23667eea"/><text x="100" y="125" font-family="Arial" font-size="40" fill="white" text-anchor="middle" dominant-baseline="middle">📚</text><text x="100" y="175" font-family="Arial" font-size="12" fill="white" text-anchor="middle">' + encodeURIComponent(book.title) + '</text></svg>';
+                        };
+                        
+                        img.onload = function() {
+                            // 图片加载成功，什么也不做
+                        };
+                        
+                        img.src = book.cover;
+                        
+                        bookElement.innerHTML = `
+                            <div class="book-title">${book.title}</div>
+                            <div class="book-description">${book.description}</div>
+                            <div class="book-contribution">${book.contribution}</div>
+                        `;
+                        
+                        // 将图片插入到最前面
+                        bookElement.insertBefore(img, bookElement.firstChild);
+                        
+                        modalBooks.appendChild(bookElement);
+                    });
+                } else {
+                    modalBooks.innerHTML = '<p class="no-books">暂无著作信息</p>';
+                }
                 
                 // 重置动画
                 modalContent.style.animation = 'none';
@@ -843,7 +765,7 @@ function initModal() {
                 
                 // 显示模态框
                 modal.style.display = 'block';
-                document.body.style.overflow = 'hidden'; // 防止背景滚动
+                document.body.classList.add('modal-open');
                 
                 // 重新触发动画
                 setTimeout(() => {
@@ -880,7 +802,7 @@ function initModal() {
         
         setTimeout(() => {
             modal.style.display = 'none';
-            document.body.style.overflow = 'auto'; // 恢复滚动
+            document.body.classList.remove('modal-open');
         }, 300);
     }
 
