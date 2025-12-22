@@ -28,3 +28,23 @@ button {
 button:hover {
     background: #ff5252;
 }
+body.dark-mode {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+}
+
+.dark-mode .container {
+    background: rgba(0, 0, 0, 0.3);
+}
+
+/* 添加切换按钮 */
+#toggleMode {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 10px;
+    background: #555;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
