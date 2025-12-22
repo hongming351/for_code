@@ -1,0 +1,23 @@
+[core]
+	repositoryformatversion = 0
+	filemode = false
+	bare = false
+	logallrefupdates = true
+	symlinks = false
+	ignorecase = true
+[submodule]
+	active = .
+[branch "master"]
+	vscode-merge-base = origin/master
+	gk-last-accessed = 2025-12-22T13:21:37.837Z
+	gk-last-modified = 2025-12-22T13:21:40.035Z
+[branch "main"]
+	vscode-merge-base = jihulab/feature/add-dark-mode
+	gk-last-accessed = 2025-12-22T13:06:47.951Z
+	gk-last-modified = 2025-12-22T13:06:47.951Z
+	gk-merge-base = jihulab/feature/add-dark-mode
+	vscode-merge-base = origin/master
+[branch "add"]
+	vscode-merge-base = origin/main
+	gk-last-accessed = 2025-12-22T13:17:28.074Z
+	gk-last-modified = 2025-12-22T13:14:26.094Z
